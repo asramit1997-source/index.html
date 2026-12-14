@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSC ICT অধ্যায় ৩ — অনলাইন কুইজ পরীক্ষা</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Noto Sans Bengali', Arial, sans-serif; }
+  body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 16px; }
+  .container { max-width: 680px; margin: 0 auto; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); overflow: hidden; }
+  .header { background: #1e3a5f; color: #fff; padding: 20px; text-align: center; }
+  .header h1 { margin: 0 0 6px; font-size: 20px; }
+  .header p { margin: 0; font-size: 13px; color: #cbd5e1; }
+  .meta-bar { display: flex; justify-content: space-between; align-items: center; background: #e2e8f0; padding: 10px 18px; font-size: 14px; font-weight: bold; }
+  .timer { color: #b91c1c; }
+  .body { padding: 20px; }
+  .student-box { margin-bottom: 18px; }
+  .student-box input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
+  .q-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 16px; background: #f8fafc; }
+  .q-title { font-weight: bold; font-size: 16px; margin-bottom: 12px; line-height: 1.5; }
+  .opt-label { display: block; padding: 10px 12px; margin-bottom: 8px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; transition: 0.15s; }
+  .opt-label:hover { background: #eff6ff; border-color: #3b82f6; }
+  .opt-label input { margin-right: 10px; }
+  .correct { background: #dcfce7 !important; border-color: #16a34a !important; color: #14532d; font-weight: bold; }
+  .wrong { background: #fee2e2 !important; border-color: #dc2626 !important; color: #7f1d1d; }
+  .exp { display: none; margin-top: 8px; padding: 10px; background: #eff6ff; border-left: 4px solid #2563eb; font-size: 13.5px; border-radius: 4px; }
+  .btn { width: 100%; padding: 14px; background: #1e3a5f; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .btn:hover { background: #172554; }
+  .result-box { display: none; padding: 18px; background: #ecfdf5; border: 1px solid #10b981; border-radius: 10px; margin-bottom: 18px; text-align: center; }
+  .result-box h2 { margin: 0 0 6px; color: #065f46; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>HSC ICT অধ্যায় ৩ — অনলাইন মডেল টেস্ট</h1>
+    <p>সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস • পূর্ণমান: ১০ • সময়: ১০ মিনিট</p>
+  </div>
+  <div class="meta-bar">
+    <span>মোট প্রশ্ন: ১০টি</span>
+    <span class="timer" id="timer">সময় বাকি: 10:00</span>
+  </div>
+  <div class="body">
+    <div class="result-box" id="resultBox"></div>
+    <div class="student-box">
+      <input type="text" id="studentName" placeholder="শিক্ষার্থীর নাম লিখুন (যেমন: রাফিউল ইসলাম)">
+    </div>
+    <form id="quizForm"></form>
+    <button type="button" class="btn" id="submitBtn" onclick="submitQuiz()">উত্তর জমা দিন (Submit)</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {"q": "একটি ৮-বিট রেজিস্টারে -12 সংখ্যাটি ২-এর পরিপূরক পদ্ধতিতে সংরক্ষণ করলে এর বাইনারি মান কোনটি হবে?", "opts": ["00001100", "11110011", "11110100", "10001100"], "ans": 2, "exp": "+12 এর ৮-বিট বাইনারি 00001100। ১-এর পরিপূরক 11110011 এবং এর সাথে ১ যোগ করলে ২-এর পরিপূরক 11110100 হয়।"},
+  {"q": "বুলিয়ান বীজগণিতের রাশি (A + B)(A + B') সরলীকরণ করলে চূড়ান্ত সরল মান কোনটি পাওয়া যাবে?", "opts": ["A", "B", "1", "0"], "ans": 0, "exp": "(A + B)(A + B') = A + BB' = A + 0 = A।"},
+  {"q": "শুধুমাত্র সার্বজনীন NAND গেইট ব্যবহার করে একটি মৌলিক OR গেইটের কার্যকারিতা বাস্তবায়ন করতে ন্যূনতম কয়টি NAND গেইট প্রয়োজন?", "opts": ["২টি", "৩টি", "৪টি", "৫টি"], "ans": 1, "exp": "ডি মরগ্যানের উপপাদ্য অনুযায়ী A + B = ((A·A)' · (B·B)')' যা তৈরি করতে ৩টি NAND গেইট লাগে।"},
+  {"q": "দশমিক সংখ্যা (59)₁₀ কে BCD (Binary Coded Decimal) কোডে রূপান্তর করলে সঠিক ৮-বিট রূপটি কোনটি হবে?", "opts": ["00111011", "0101 1001", "1001 0101", "0101 1011"], "ans": 1, "exp": "৫ এর ৪-বিট বাইনারি 0101 এবং ৯ এর ৪-বিট বাইনারি 1001; একত্রে 0101 1001।"},
+  {"q": "বাইনারি সংখ্যা (11011.101)₂ কে অক্টাল সংখ্যা পদ্ধতিতে রূপান্তর করলে সঠিক মান কোনটি হবে?", "opts": ["(33.5)₈", "(66.5)₈", "(33.25)₈", "(27.5)₈"], "ans": 0, "exp": "পূর্ণাংশ 011 011 -> 33 এবং ভগ্নাংশ 101 -> 5; অর্থাৎ (33.5)₈।"},
+  {"q": "হেক্সাডেসিমেল সংখ্যা (2A)₁₆ এর সমতুল্য দশমিক সংখ্যাটি কত হবে?", "opts": ["৩৮", "৪২", "৪৪", "৫৮"], "ans": 1, "exp": "2 × 16¹ + 10 × 16⁰ = 32 + 10 = 42।"},
+  {"q": "একটি ফুল অ্যাডারের ক্যারি আউট (Cout) এর বুলিয়ান সমীকরণ কোনটি?", "opts": ["A ⊕ B ⊕ Cin", "AB + BCin + ACin", "AB · Cin", "A + B + Cin"], "ans": 1, "exp": "ফুল অ্যাডারের ক্যারি আউট সমীকরণ হলো Cout = AB + BCin + ACin।"},
+  {"q": "একটি 4 × 1 মাল্টিপ্লেক্সারে ৪টি ডেটা ইনপুট লাইন থাকলে আউটপুট নির্বাচন করার জন্য কয়টি সিলেকশন লাইন প্রয়োজন?", "opts": ["১টি", "২টি", "৩টি", "৪টি"], "ans": 1, "exp": "2ⁿ = 4 বা n = 2টি সিলেকশন লাইন প্রয়োজন।"},
+  {"q": "একটি JK ফ্লিপ-ফ্লপে J = 1 এবং K = 1 ইনপুট প্রয়োগ করা হলে ক্লক পালসে আউটপুটের কী পরিবর্তন ঘটে?", "opts": ["সেট (1) হয়", "রিসেট (0) হয়", "অপরিবর্তিত থাকে", "আউটপুট টগল করে"], "ans": 3, "exp": "J = 1 ও K = 1 হলে আউটপুট পূর্ববর্তী অবস্থার বিপরীত হয় অর্থাৎ টগল করে।"},
+  {"q": "১৬টি ভিন্ন অবস্থা (০ থেকে ১৫) গণনা করার জন্য একটি ডিজিটাল কাউন্টার তৈরি করতে ন্যূনতম কয়টি ফ্লিপ-ফ্লপ প্রয়োজন?", "opts": ["২টি", "৩টি", "৪টি", "৮টি"], "ans": 2, "exp": "2ⁿ = 16 হলে n = 4টি ফ্লিপ-ফ্লপ প্রয়োজন।"}
+];
+
+const form = document.getElementById('quizForm');
+let submitted = false;
+let timeLeft = 600;
+
+questions.forEach((item, idx) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  let optsHtml = '';
+  item.opts.forEach((opt, oIdx) => {
+    optsHtml += `<label class="opt-label" id="lbl_${idx}_${oIdx}">
+      <input type="radio" name="q_${idx}" value="${oIdx}"> ${opt}
+    </label>`;
+  });
+  card.innerHTML = `<div class="q-title">${idx + 1}. ${item.q}</div>${optsHtml}<div class="exp" id="exp_${idx}"><strong>ব্যাখ্যা:</strong> ${item.exp}</div>`;
+  form.appendChild(card);
+});
+
+const timerEl = document.getElementById('timer');
+const interval = setInterval(() => {
+  if (submitted) return clearInterval(interval);
+  timeLeft--;
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  timerEl.textContent = `সময় বাকি: ${m}:${s}`;
+  if (timeLeft <= 0) {
+    clearInterval(interval);
+    submitQuiz();
+  }
+}, 1000);
+
+function submitQuiz() {
+  if (submitted) return;
+  submitted = true;
+  clearInterval(interval);
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
+    const correctLbl = document.getElementById(`lbl_${idx}_${item.ans}`);
+    correctLbl.classList.add('correct');
+    if (selected) {
+      const val = parseInt(selected.value);
+      if (val === item.ans) {
+        score++;
+      } else {
+        document.getElementById(`lbl_${idx}_${val}`).classList.add('wrong');
+      }
+    }
+    document.getElementById(`exp_${idx}`).style.display = 'block';
+  });
+  document.querySelectorAll('input[type="radio"]').forEach(el => el.disabled = true);
+  const name = document.getElementById('studentName').value.trim() || 'শিক্ষার্থী';
+  const res = document.getElementById('resultBox');
+  res.style.display = 'block';
+  res.innerHTML = `<h2>${name}-এর প্রাপ্ত নম্বর: ${score} / ${questions.length}</h2><p>নিচে প্রতিটি প্রশ্নের সঠিক উত্তর ও ব্যাখ্যা দেখে নাও।</p>`;
+  document.getElementById('submitBtn').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
