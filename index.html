@@ -3,149 +3,174 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HSC ICT মডেল টেস্ট</title>
+<title>HSC ICT মডেল টেস্ট — অধ্যায় ৩ (১ম অংশ)</title>
 <style>
-:root{--bg:#f3f6f5;--card:#fff;--ink:#14231f;--line:#c9d6d2;--acc:#0b6e5a}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101a18;--card:#182522;--ink:#e6efec;--line:#34463f;--acc:#4cc2a4}}
-body{margin:0 auto;max-width:720px;padding:16px;background:var(--bg);color:var(--ink);font:17px/1.6 "Hind Siliguri","Noto Sans Bengali",sans-serif}
-h1{font-size:1.4rem;margin:8px 0}h2{border-bottom:2px solid var(--acc);margin-top:32px}
-.q,fieldset{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:12px}
-p{white-space:pre-line;margin:4px 0}label{display:block;padding:8px;cursor:pointer}
-input[type=text]{width:100%;box-sizing:border-box;padding:10px;margin:6px 0;font:inherit}
-button{font:inherit;padding:12px;width:100%;background:var(--acc);color:var(--bg);border:0;border-radius:8px;cursor:pointer}
-#time{position:sticky;top:0;background:var(--bg);padding:8px 0;font-weight:700;color:var(--acc)}
-[hidden]{display:none!important}
+  :root { --bg:#f3f6f5; --card:#fff; --ink:#14231f; --line:#c9d6d2; --acc:#0b6e5a; --ok-bg:#dcfce7; --ok-bd:#16a34a; --bad-bg:#fee2e2; --bad-bd:#dc2626; }
+  @media(prefers-color-scheme:dark){
+    :root { color-scheme:dark; --bg:#101a18; --card:#182522; --ink:#e6efec; --line:#34463f; --acc:#4cc2a4; --ok-bg:#14532d; --ok-bd:#22c55e; --bad-bg:#7f1d1d; --bad-bd:#ef4444; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:720px; padding:16px; background:var(--bg); color:var(--ink); font:16px/1.6 "Hind Siliguri","Noto Sans Bengali",Arial,sans-serif; }
+  h1 { font-size:1.35rem; margin:6px 0 2px; }
+  h2 { border-bottom:2px solid var(--acc); margin-top:26px; padding-bottom:4px; font-size:1.15rem; }
+  .q, fieldset { background:var(--card); border:1px solid var(--line); border-radius:8px; margin:12px 0; padding:14px; }
+  p { white-space:pre-line; margin:4px 0; }
+  label { display:flex; align-items:flex-start; gap:8px; padding:9px 10px; margin:6px 0; border:1px solid var(--line); border-radius:6px; cursor:pointer; }
+  label:hover { border-color:var(--acc); }
+  label.correct { background:var(--ok-bg); border-color:var(--ok-bd); font-weight:700; }
+  label.wrong { background:var(--bad-bg); border-color:var(--bad-bd); }
+  input[type=text] { width:100%; padding:11px; margin:8px 0; font:inherit; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); }
+  button { font:inherit; font-weight:700; padding:13px; width:100%; background:var(--acc); color:var(--bg); border:0; border-radius:8px; cursor:pointer; margin-top:10px; }
+  #time { position:sticky; top:0; background:var(--bg); padding:10px 0; font-weight:700; color:var(--acc); border-bottom:1px solid var(--line); z-index:10; }
+  .exp { margin-top:10px; padding:9px 11px; border-left:4px solid var(--acc); background:rgba(11,110,90,0.08); border-radius:4px; font-size:0.93rem; }
+  .result { background:var(--ok-bg); border:1px solid var(--ok-bd); border-radius:10px; padding:16px; text-align:center; margin:14px 0; }
+  .result h2 { border:0; margin:0 0 6px; padding:0; }
+  [hidden] { display:none!important; }
 </style>
 </head>
 <body>
 <h1>HSC মডেল টেস্ট: তথ্য ও যোগাযোগ প্রযুক্তি</h1>
-<p>৩য় অধ্যায় (১ম অংশ): সংখ্যা পদ্ধতি</p>
+<p>৩য় অধ্যায় (১ম অংশ): সংখ্যা পদ্ধতি • পূর্ণমান: ৫০ (সৃজনশীল ২০ + বহুনির্বাচনি ৩০)</p>
 
 <div id="start">
-  <input type="text" id="name" placeholder="তোমার নাম">
-  <input type="text" id="roll" placeholder="রোল নম্বর">
-  <button id="go">পরীক্ষা শুরু করো</button>
+  <input type="text" id="name" placeholder="তোমার নাম লেখো">
+  <input type="text" id="roll" placeholder="রোল নম্বর লেখো (ঐচ্ছিক)">
+  <button id="go">পরীক্ষা শুরু করো (৩০ মিনিট)</button>
 </div>
 
 <div id="exam" hidden>
   <div id="time"></div>
-  <h2>সৃজনশীল (খাতায় লিখবে, যেকোনো ২টি)</h2>
+  <div id="resultBox" class="result" hidden></div>
+
+  <h2>ক বিভাগ: সৃজনশীল (খাতায় লিখবে, যেকোনো ২টি)</h2>
   <div id="cq"></div>
-  <h2>বহুনির্বাচনি (এখানে উত্তর দাও)</h2>
+
+  <h2>খ বিভাগ: বহুনির্বাচনি (৩০টি প্রশ্ন • নেগেটিভ মার্কিং নেই)</h2>
   <div id="mcq"></div>
-  <button id="send">উত্তর জমা দাও</button>
+
+  <button id="send">উত্তর জমা দাও ও ফলাফল দেখো</button>
 </div>
-<p id="msg" role="status"></p>
 
 <script>
-// Apps Script-এর Web app লিংক এখানে বসাও
-const SCRIPT_URL = "";
 const MINUTES = 30;
 
 const CQ = [
-["রাহাতের বয়স (33)₁₆ বছর এবং তার বাবার বয়স (122)₈ বছর।","সংখ্যা পদ্ধতি কী?","পজিশনাল ও নন-পজিশনাল সংখ্যা পদ্ধতির পার্থক্য ব্যাখ্যা করো।","রাহাতের বয়স অক্টালে রূপান্তর করো।","২-এর পরিপূরক পদ্ধতিতে দুজনের বয়সের পার্থক্য নির্ণয় করো।"],
-["একজন দোকানদারের সোমবার আয় হলো (55)₈ টাকা এবং ব্যয় হলো (48)₁₆ টাকা।","সংখ্যা পদ্ধতির ভিত্তি কী?","“হেক্সাডেসিমাল একটি পজিশনাল সংখ্যা পদ্ধতি” ব্যাখ্যা করো।","আয় ও ব্যয় বাইনারিতে রূপান্তর করে যোগ করো।","২-এর পরিপূরক পদ্ধতিতে আয় থেকে ব্যয় বিয়োগ করে লাভ না ক্ষতি হলো, বিশ্লেষণ করো।"],
-["পরীক্ষায় সাকিব (123)₈ এবং নাবিলা (5F)₁₆ নম্বর পেল।","BCD কোড কী?","ASCII ও ইউনিকোডের মধ্যে পার্থক্য ব্যাখ্যা করো।","সাকিবের নম্বর হেক্সাডেসিমালে প্রকাশ করো।","দুজনের মোট নম্বর বাইনারি ও BCD কোডে প্রকাশ করলে কোনটিতে বেশি বিট লাগে? বিশ্লেষণ করো।"]];
+  ["রাহাতের বয়স (33)₁₆ বছর এবং তার বাবার বয়স (122)₈ বছর।","সংখ্যা পদ্ধতি কী?","পজিশনাল ও নন-পজিশনাল সংখ্যা পদ্ধতির পার্থক্য ব্যাখ্যা করো।","রাহাতের বয়স অক্টালে রূপান্তর করো।","২-এর পরিপূরক পদ্ধতিতে দুজনের বয়সের পার্থক্য নির্ণয় করো।"],
+  ["একজন দোকানদারের সোমবার আয় হলো (55)₈ টাকা এবং ব্যয় হলো (48)₁₆ টাকা।","সংখ্যা পদ্ধতির ভিত্তি কী?","“হেক্সাডেসিমাল একটি পজিশনাল সংখ্যা পদ্ধতি” ব্যাখ্যা করো।","আয় ও ব্যয় বাইনারিতে রূপান্তর করে যোগ করো।","২-এর পরিপূরক পদ্ধতিতে আয় থেকে ব্যয় বিয়োগ করে লাভ না ক্ষতি হলো, বিশ্লেষণ করো।"],
+  ["পরীক্ষায় সাকিব (123)₈ এবং নাবিলা (5F)₁₆ নম্বর পেল।","BCD কোড কী?","ASCII ও ইউনিকোডের মধ্যে পার্থক্য ব্যাখ্যা করো।","সাকিবের নম্বর হেক্সাডেসিমালে প্রকাশ করো।","দুজনের মোট নম্বর বাইনারি ও BCD কোডে প্রকাশ করলে কোনটিতে বেশি বিট লাগে? বিশ্লেষণ করো।"]
+];
 
 const R = ["i ও ii","i ও iii","ii ও iii","i, ii ও iii"];
 const S = "\nকোনটি সঠিক?";
-const M = [
-["সংখ্যা তৈরির ক্ষুদ্রতম প্রতীককে কী বলে?","বিট","অঙ্ক","বেস","কোড"],
-["i. রোমান পদ্ধতি নন-পজিশনাল\nii. দশমিক পদ্ধতির ভিত্তি 10\niii. অক্টালে 8 অঙ্কটি আছে"+S,...R],
-["পজিশনাল পদ্ধতিতে অঙ্কের মান কোনটির ওপর নির্ভর করে না?","নিজস্ব মান","স্থানীয় মান","ভিত্তি","লেখার আকার"],
-["উদ্দীপক: x = (27)₈, y = (1B)₁₆\nx এর দশমিক মান কত?","21","23","25","27"],
-["উদ্দীপক: x = (27)₈, y = (1B)₁₆\ny − x এর বাইনারি মান কত?","10","11","100","101"],
-["1 নিবল = কত বিট?","2","4","8","16"],
-["হেক্সাডেসিমাল ব্যবহার করলে বড় বাইনারি সংখ্যা কী হয়?","ছোট আকারে লেখা যায়","দশমিক হয়ে যায়","মান বেড়ে যায়","ঋণাত্মক হয়"],
-["i. BCD 4 বিটের কোড\nii. EBCDIC 8 বিটের কোড\niii. ASCII-8 দিয়ে 256টি চিহ্ন প্রকাশ করা যায়"+S,...R],
-["বাইনারি সংখ্যা পদ্ধতির ভিত্তি কত?","0","1","2","8"],
-["(64)₁₀ এর অক্টাল মান কোনটি?","40","80","100","140"],
-["রিমা কী-বোর্ডে ‘A’ লিখল, যার ASCII মান 65।\nবর্ণটির ৮ বিটের বাইনারি রূপ কোনটি?","01000001","01000010","01100001","01010001"],
-["রিমা কী-বোর্ডে ‘A’ লিখল, যার ASCII মান 65।\n‘C’ এর ASCII মান কত?","63","66","67","68"],
-["পূর্ণাংশ ও ভগ্নাংশকে আলাদা করে কোনটি?","চিহ্ন বিট","র‍্যাডিক্স পয়েন্ট","ভিত্তি","প্যারিটি বিট"],
-["i. (10)₂ = (2)₁₀\nii. (10)₈ = (8)₁₀\niii. (10)₁₆ = (10)₁₀"+S,...R],
-["2-এর পরিপূরক পাওয়া যায় কীভাবে?","1-এর পরিপূরকের সাথে 1 যোগ করে","1 বিয়োগ করে","2 যোগ করে","শুধু চিহ্ন বিট বদলে"],
-["EBCDIC এর পূর্ণরূপে “BCD” অংশটি কী নির্দেশ করে?","Binary Coded Decimal","Binary Code Digit","Bit Coded Data","Byte Code Decimal"],
-["ইউনিকোড উদ্ভাবনের প্রধান উদ্দেশ্য কী?","গণনার গতি বাড়ানো","সব ভাষার বর্ণকে কোডভুক্ত করা","বিয়োগ সহজ করা","বিটের সংখ্যা কমানো"],
-["উদ্দীপক: P = (00001101)₂\nP এর হেক্সাডেসিমাল মান কোনটি?","B","C","D","E"],
-["উদ্দীপক: P = (00001101)₂\n−P এর ২-এর পরিপূরক রূপ কোনটি?","11110010","11110011","10001101","11110100"],
-["নিচের কোনটি বৈধ অক্টাল সংখ্যা?","128","790","567","8A"],
-["i. ২-এর পরিপূরকে যোগের বর্তনী দিয়ে বিয়োগ করা যায়\nii. +0 ও −0 এর রূপ ভিন্ন\niii. সর্বোচ্চ বিটটি চিহ্ন নির্দেশ করে"+S,...R],
-["(0.75)₁₀ এর বাইনারি মান কোনটি?","0.01","0.10","0.11","0.111"],
-["নিচের কোনটি আলফানিউমেরিক কোড?","ASCII","বাইনারি","অক্টাল","হেক্সাডেসিমাল"],
-["(7F)₁₆ এর পরের সংখ্যা কোনটি?","7G","80","8F","100"],
-["কম্পিউটারে বাইনারি ব্যবহারের প্রধান কারণ কোনটি?","ইলেকট্রনিক সংকেতের দুটি অবস্থা সহজে বোঝানো যায়","সংখ্যা ছোট হয়","মানুষ সহজে পড়ে","দশটি অঙ্ক আছে"],
-["(11)₂ + (11)₂ = কত?","100","101","110","1001"],
-["i. বাইনারি\nii. রোমান\niii. হেক্সাডেসিমাল\nকোনগুলো পজিশনাল সংখ্যা পদ্ধতি?",...R],
-["(592)₁₀ এর BCD রূপে কয়টি বিট থাকবে?","9","10","12","16"],
-["হেক্সাডেসিমালে E এর দশমিক মান কত?","12","13","14","15"],
-["ASCII কোডের পূর্ণরূপের শেষ দুটি শব্দ কোনটি?","Information Interchange","Internet Information","Integrated Interface","Internal Instruction"]];
+
+// [প্রশ্ন, ক, খ, গ, ঘ, সঠিক_ইনডেক্স(0-3), অপশন_শাফল(true/false), ব্যাখ্যা]
+const RAW_M = [
+  ["সংখ্যা তৈরির ক্ষুদ্রতম প্রতীককে কী বলে?","বিট","অঙ্ক","বেস","কোড",1,true,"সংখ্যা গঠনের জন্য ব্যবহৃত ক্ষুদ্রতম প্রতীক বা চিহ্নকে অঙ্ক (Digit) বলে।"],
+  ["i. রোমান পদ্ধতি নন-পজিশনাল\nii. দশমিক পদ্ধতির ভিত্তি 10\niii. অক্টালে 8 অঙ্কটি আছে"+S,...R,0,false,"অক্টাল পদ্ধতিতে ০–৭ পর্যন্ত ৮টি অঙ্ক থাকে; এতে ৮ অঙ্কটি নেই।"],
+  ["পজিশনাল পদ্ধতিতে অঙ্কের মান কোনটির ওপর নির্ভর করে না?","নিজস্ব মান","স্থানীয় মান","ভিত্তি","লেখার আকার",3,true,"পজিশনাল সংখ্যায় মান নির্ভর করে নিজস্ব মান, স্থানীয় মান ও ভিত্তির ওপর—লেখার আকারের ওপর নয়।"],
+  ["উদ্দীপক: x = (27)₈, y = (1B)₁₆\nx এর দশমিক মান কত?","21","23","25","27",1,true,"(27)₈ = 2×8 + 7 = 16 + 7 = (23)₁₀।"],
+  ["উদ্দীপক: x = (27)₈, y = (1B)₁₆\ny − x এর বাইনারি মান কত?","10","11","100","101",2,true,"y = (1B)₁₆ = 27 এবং x = 23। y − x = 4 = (100)₂।"],
+  ["1 নিবল = কত বিট?","2","4","8","16",1,true,"৪ বিট নিয়ে ১ নিবল (Nibble) গঠিত হয়।"],
+  ["হেক্সাডেসিমাল ব্যবহার করলে বড় বাইনারি সংখ্যা কী হয়?","ছোট আকারে লেখা যায়","দশমিক হয়ে যায়","মান বেড়ে যায়","ঋণাত্মক হয়",0,true,"প্রতি ৪টি বাইনারি বিটকে ১টি হেক্সাডেসিমাল অঙ্কে লেখা যায় বলে বড় সংখ্যা ছোট হয়।"],
+  ["i. BCD 4 বিটের কোড\nii. EBCDIC 8 বিটের কোড\niii. ASCII-8 দিয়ে 256টি চিহ্ন প্রকাশ করা যায়"+S,...R,3,false,"BCD ৪-বিট, EBCDIC ৮-বিট এবং ASCII-8 দিয়ে 2⁸ = 256টি চিহ্ন প্রকাশ করা যায়।"],
+  ["বাইনারি সংখ্যা পদ্ধতির ভিত্তি কত?","0","1","2","8",2,true,"বাইনারি পদ্ধতিতে ০ ও ১—মোট ২টি অঙ্ক ব্যবহৃত হয়, তাই ভিত্তি ২।"],
+  ["(64)₁₀ এর অক্টাল মান কোনটি?","40","80","100","140",2,true,"64 ÷ 8 = 8 (ভাগশেষ 0), 8 ÷ 8 = 1 (ভাগশেষ 0)। সুতরাং (100)₈।"],
+  ["রিমা কী-বোর্ডে ‘A’ লিখল, যার ASCII মান 65।\nবর্ণটির ৮ বিটের বাইনারি রূপ কোনটি?","01000001","01000010","01100001","01010001",0,true,"65 = 64 + 1 = (1000001)₂; ৮-বিটে লিখলে 01000001।"],
+  ["রিমা কী-বোর্ডে ‘A’ লিখল, যার ASCII মান 65।\n‘C’ এর ASCII মান কত?","63","66","67","68",2,true,"A = 65, B = 66, সুতরাং C = 67।"],
+  ["পূর্ণাংশ ও ভগ্নাংশকে আলাদা করে কোনটি?","চিহ্ন বিট","র‍্যাডিক্স পয়েন্ট","ভিত্তি","প্যারিটি বিট",1,true,"র‍্যাডিক্স পয়েন্ট (দশমিক বিন্দু) পূর্ণাংশ ও ভগ্নাংশকে আলাদা করে।"],
+  ["i. (10)₂ = (2)₁₀\nii. (10)₈ = (8)₁₀\niii. (10)₁₆ = (10)₁₀"+S,...R,0,false,"(10)₁₆ এর দশমিক মান 16, 10 নয়। তাই i ও ii সঠিক।"],
+  ["2-এর পরিপূরক পাওয়া যায় কীভাবে?","1-এর পরিপূরকের সাথে 1 যোগ করে","1 বিয়োগ করে","2 যোগ করে","শুধু চিহ্ন বিট বদলে",0,true,"বাইনারি সংখ্যার ১-এর পরিপূরকের সাথে ১ যোগ করলে ২-এর পরিপূরক পাওয়া যায়।"],
+  ["EBCDIC এর পূর্ণরূপে “BCD” অংশটি কী নির্দেশ করে?","Binary Coded Decimal","Binary Code Digit","Bit Coded Data","Byte Code Decimal",0,true,"EBCDIC = Extended Binary Coded Decimal Interchange Code।"],
+  ["ইউনিকোড উদ্ভাবনের প্রধান উদ্দেশ্য কী?","গণনার গতি বাড়ানো","সব ভাষার বর্ণকে কোডভুক্ত করা","বিয়োগ সহজ করা","বিটের সংখ্যা কমানো",1,true,"বিশ্বের সকল ভাষার বর্ণ ও প্রতীককে একটি একক কোডে প্রকাশ করাই ইউনিকোডের উদ্দেশ্য।"],
+  ["উদ্দীপক: P = (00001101)₂\nP এর হেক্সাডেসিমাল মান কোনটি?","B","C","D","E",2,true,"(1101)₂ = 8 + 4 + 1 = 13 = (D)₁₆।"],
+  ["উদ্দীপক: P = (00001101)₂\n−P এর ২-এর পরিপূরক রূপ কোনটি?","11110010","11110011","10001101","11110100",1,true,"১-এর পরিপূরক 11110010 + 1 = 11110011।"],
+  ["নিচের কোনটি বৈধ অক্টাল সংখ্যা?","128","790","567","8A",2,true,"অক্টালে কেবল ০–৭ অঙ্ক ব্যবহার করা যায়, তাই 567 বৈধ।"],
+  ["i. ২-এর পরিপূরকে যোগের বর্তনী দিয়ে বিয়োগ করা যায়\nii. +0 ও −0 এর রূপ ভিন্ন\niii. সর্বোচ্চ বিটটি চিহ্ন নির্দেশ করে"+S,...R,1,false,"২-এর পরিপূরকে +0 এবং −0 এর মান একই (00000000)। তাই i ও iii সঠিক।"],
+  ["(0.75)₁₀ এর বাইনারি মান কোনটি?","0.01","0.10","0.11","0.111",2,true,"0.75×2 = 1.50 (1), 0.50×2 = 1.00 (1) → 0.11।"],
+  ["নিচের কোনটি আলফানিউমেরিক কোড?","ASCII","বাইনারি","অক্টাল","হেক্সাডেসিমাল",0,true,"ASCII হলো বহুল ব্যবহৃত আলফানিউমেরিক কোড।"],
+  ["(7F)₁₆ এর পরের সংখ্যা কোনটি?","7G","80","8F","100",1,true,"F-এর পর 0 ও হাতে 1 থাকে; 7 + 1 = 8 → (80)₁₆।"],
+  ["কম্পিউটারে বাইনারি ব্যবহারের প্রধান কারণ কোনটি?","ইলেকট্রনিক সংকেতের দুটি অবস্থা সহজে বোঝানো যায়","সংখ্যা ছোট হয়","মানুষ সহজে পড়ে","দশটি অঙ্ক আছে",0,true,"সুইচের ON (1) এবং OFF (0) অবস্থার সাথে বাইনারি সহজেই সামঞ্জস্যপূর্ণ।"],
+  ["(11)₂ + (11)₂ = কত?","100","101","110","1001",2,true,"3 + 3 = 6 = (110)₂।"],
+  ["i. বাইনারি\nii. রোমান\niii. হেক্সাডেসিমাল\nকোনগুলো পজিশনাল সংখ্যা পদ্ধতি?",...R,1,false,"রোমান নন-পজিশনাল; বাইনারি ও হেক্সাডেসিমাল পজিশনাল সংখ্যা পদ্ধতি।"],
+  ["(592)₁₀ এর BCD রূপে কয়টি বিট থাকবে?","9","10","12","16",2,true,"প্রতিটি অঙ্কের জন্য ৪ বিট করে ৩×৪ = ১২ বিট লাগবে।"],
+  ["হেক্সাডেসিমালে E এর দশমিক মান কত?","12","13","14","15",2,true,"A=10, B=11, C=12, D=13, E=14, F=15।"],
+  ["ASCII কোডের পূর্ণরূপের শেষ দুটি শব্দ কোনটি?","Information Interchange","Internet Information","Integrated Interface","Internal Instruction",0,true,"ASCII = American Standard Code for Information Interchange।"]
+];
 
 const $ = id => document.getElementById(id);
 const bn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
 const O = ["ক","খ","গ","ঘ"];
 
-$("cq").innerHTML = CQ.map((c,i) => `<div class="q"><p><b>${bn(i+1)}।</b> ${c[0]}</p>${c.slice(1).map((t,j) => `<p>${O[j]}) ${t} (${bn(j+1)})</p>`).join("")}</div>`).join("");
-$("mcq").innerHTML = M.map((m,i) => `<fieldset><p><b>${bn(i+1)}।</b> ${m[0]}</p>${m.slice(1).map((t,j) => `<label><input type="radio" name="q${i}" value="${O[j]}"> ${O[j]}) ${t}</label>`).join("")}</fieldset>`).join("");
-
-let st = {};
-try { st = JSON.parse(localStorage.getItem("ictExam")) || {}; } catch {}
-const save = () => { try { localStorage.setItem("ictExam", JSON.stringify(st)); } catch {} };
-let timer, busy = false;
-
-function run() {
-  $("start").hidden = true;
-  $("exam").hidden = false;
-  for (const [k,v] of Object.entries(st.ans)) {
-    const el = document.querySelector(`input[name="${k}"][value="${v}"]`);
-    if (el) el.checked = true;
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
   }
-  const tick = () => {
-    const left = Math.max(0, Math.round((st.end - Date.now()) / 1000));
-    $("time").textContent = `বাকি সময়: ${bn(Math.floor(left/60))} মিনিট ${bn(left%60)} সেকেন্ড`;
-    if (!left) { clearInterval(timer); send(); }
-  };
-  timer = setInterval(tick, 1000);
-  tick();
+  return a;
 }
 
-async function send() {
-  if (busy) return;
-  busy = true;
-  $("msg").textContent = "জমা হচ্ছে...";
-  try {
-    if (!SCRIPT_URL) throw 0;
-    const answers = M.map((_,i) => st.ans["q"+i] || "");
-    const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ name: st.name, roll: st.roll, answers }) });
-    if ((await res.text()) !== "ok") throw 0;
-    st.done = true; save();
-    finish();
-  } catch {
-    $("msg").textContent = "জমা হয়নি। ইন্টারনেট দেখে আবার বোতাম চাপো, অথবা শিক্ষককে জানাও।";
-  }
-  busy = false;
+const M = shuffle(RAW_M).map(item => {
+  const [q, o0, o1, o2, o3, ansIdx, doShuffle, exp] = item;
+  let opts = [o0, o1, o2, o3].map((text, idx) => ({ text, ok: idx === ansIdx }));
+  if (doShuffle) opts = shuffle(opts);
+  return { q, opts, ans: opts.findIndex(o => o.ok), exp };
+});
+
+$("cq").innerHTML = CQ.map((c,i) => `<div class="q"><p><b>${bn(i+1)}।</b> ${c[0]}</p>${c.slice(1).map((t,j) => `<p>${O[j]}) ${t} (${bn(j+1)})</p>`).join("")}</div>`).join("");
+
+$("mcq").innerHTML = M.map((m,i) =>
+  `<fieldset id="fs_${i}"><p><b>${bn(i+1)}।</b> ${m.q}</p>` +
+  m.opts.map((o,j) => `<label id="lb_${i}_${j}"><input type="radio" name="q${i}" value="${j}"><span>${O[j]}) ${o.text}</span></label>`).join("") +
+  `<div class="exp" id="ex_${i}" hidden><b>ব্যাখ্যা:</b> ${m.exp}</div></fieldset>`
+).join("");
+
+let timer, left = MINUTES * 60, done = false, studentName = "";
+
+function startTimer() {
+  const tick = () => {
+    if (done) return;
+    $("time").textContent = `বাকি সময়: ${bn(Math.floor(left/60))} মিনিট ${bn(left%60)} সেকেন্ড`;
+    if (left <= 0) { finish(); return; }
+    left--;
+  };
+  tick();
+  timer = setInterval(tick, 1000);
 }
 
 function finish() {
+  if (done) return;
+  done = true;
   clearInterval(timer);
-  $("start").hidden = $("exam").hidden = true;
-  $("msg").textContent = "তোমার উত্তর জমা হয়েছে। ধন্যবাদ।";
+  let score = 0;
+  M.forEach((m,i) => {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    $(`lb_${i}_${m.ans}`).classList.add("correct");
+    if (sel) {
+      const v = parseInt(sel.value, 10);
+      if (v === m.ans) score++;
+      else $(`lb_${i}_${v}`).classList.add("wrong");
+    }
+    $(`ex_${i}`).hidden = false;
+  });
+  document.querySelectorAll('input[type="radio"]').forEach(el => el.disabled = true);
+  $("send").hidden = true;
+  const r = $("resultBox");
+  r.hidden = false;
+  r.innerHTML = `<h2>${studentName}-এর MCQ নম্বর: ${bn(score)} / ${bn(M.length)}</h2><p>নেগেটিভ মার্কিং নেই • নিচে প্রতিটি প্রশ্নের সঠিক উত্তর ও ব্যাখ্যা দেওয়া হলো।</p>`;
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 $("go").onclick = () => {
-  const name = $("name").value.trim(), roll = $("roll").value.trim();
-  if (!name || !roll) { $("msg").textContent = "নাম ও রোল লেখো।"; return; }
-  $("msg").textContent = "";
-  st = { name, roll, ans: {}, end: Date.now() + MINUTES*60000 };
-  save(); run();
+  studentName = $("name").value.trim() || "শিক্ষার্থী";
+  $("start").hidden = true;
+  $("exam").hidden = false;
+  startTimer();
 };
-$("mcq").onchange = e => {
-  if (Date.now() > st.end) { e.target.checked = false; return; }
-  st.ans[e.target.name] = e.target.value; save();
-};
-$("send").onclick = () => { if (confirm("উত্তর জমা দিতে চাও?")) send(); };
 
-if (st.done) finish(); else if (st.end) run();
+$("send").onclick = () => {
+  if (confirm("উত্তর জমা দিতে চাও?")) finish();
+};
 </script>
 </body>
 </html>
