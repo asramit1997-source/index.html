@@ -21,7 +21,7 @@
   label.wrong { background:var(--bad-bg); border-color:var(--bad-bd); }
   input[type=text] { width:100%; padding:11px; margin:8px 0; font:inherit; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); }
   button { font:inherit; font-weight:700; padding:13px; width:100%; background:var(--acc); color:var(--bg); border:0; border-radius:8px; cursor:pointer; margin-top:10px; }
-  #time { position:sticky; top:0; background:var(--bg); padding:10px 0; font-weight:700; color:var(--acc); border-bottom:1px solid var(--line); z-index:10; }
+  .mcq-bar { position:sticky; top:0; background:var(--bg); padding:10px 0; font-weight:700; color:var(--acc); border-bottom:1px solid var(--line); z-index:10; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
   .exp { margin-top:10px; padding:9px 11px; border-left:4px solid var(--acc); background:rgba(11,110,90,0.08); border-radius:4px; font-size:0.93rem; }
   .result { background:var(--ok-bg); border:1px solid var(--ok-bd); border-radius:10px; padding:16px; text-align:center; margin:14px 0; }
   .result h2 { border:0; margin:0 0 6px; padding:0; }
@@ -35,24 +35,26 @@
 <div id="start">
   <input type="text" id="name" placeholder="তোমার নাম লেখো">
   <input type="text" id="roll" placeholder="রোল নম্বর লেখো (ঐচ্ছিক)">
-  <button id="go">পরীক্ষা শুরু করো (৩০ মিনিট)</button>
+  <button id="go">পরীক্ষা শুরু করো (MCQ সময়: ২৫ মিনিট)</button>
 </div>
 
 <div id="exam" hidden>
-  <div id="time"></div>
   <div id="resultBox" class="result" hidden></div>
 
-  <h2>ক বিভাগ: সৃজনশীল (খাতায় লিখবে, যেকোনো ২টি)</h2>
+  <h2>ক বিভাগ: সৃজনশীল (খাতায় লিখবে, যেকোনো ২টি — টাইমারের বাইরে)</h2>
   <div id="cq"></div>
 
-  <h2>খ বিভাগ: বহুনির্বাচনি (৩০টি প্রশ্ন • নেগেটিভ মার্কিং নেই)</h2>
+  <div class="mcq-bar">
+    <span>খ বিভাগ: বহুনির্বাচনি (৩০টি প্রশ্ন • নেগেটিভ মার্কিং নেই)</span>
+    <span id="time">MCQ বাকি সময়: ২৫ মিনিট ০০ সেকেন্ড</span>
+  </div>
   <div id="mcq"></div>
 
-  <button id="send">উত্তর জমা দাও ও ফলাফল দেখো</button>
+  <button id="send">MCQ উত্তর জমা দাও ও ফলাফল দেখো</button>
 </div>
 
 <script>
-const MINUTES = 30;
+const MCQ_MINUTES = 25;
 
 const CQ = [
   ["রাহাতের বয়স (33)₁₆ বছর এবং তার বাবার বয়স (122)₈ বছর।","সংখ্যা পদ্ধতি কী?","পজিশনাল ও নন-পজিশনাল সংখ্যা পদ্ধতির পার্থক্য ব্যাখ্যা করো।","রাহাতের বয়স অক্টালে রূপান্তর করো।","২-এর পরিপূরক পদ্ধতিতে দুজনের বয়সের পার্থক্য নির্ণয় করো।"],
@@ -99,6 +101,7 @@ const RAW_M = [
 
 const $ = id => document.getElementById(id);
 const bn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+const pad2 = n => String(n).padStart(2, "0");
 const O = ["ক","খ","গ","ঘ"];
 
 function shuffle(arr) {
@@ -125,20 +128,22 @@ $("mcq").innerHTML = M.map((m,i) =>
   `<div class="exp" id="ex_${i}" hidden><b>ব্যাখ্যা:</b> ${m.exp}</div></fieldset>`
 ).join("");
 
-let timer, left = MINUTES * 60, done = false, studentName = "";
+let timer, left = MCQ_MINUTES * 60, done = false, studentName = "";
 
-function startTimer() {
+function startMcqTimer() {
   const tick = () => {
     if (done) return;
-    $("time").textContent = `বাকি সময়: ${bn(Math.floor(left/60))} মিনিট ${bn(left%60)} সেকেন্ড`;
-    if (left <= 0) { finish(); return; }
+    const min = Math.floor(left / 60);
+    const sec = left % 60;
+    $("time").textContent = `MCQ বাকি সময়: ${bn(pad2(min))} মিনিট ${bn(pad2(sec))} সেকেন্ড`;
+    if (left <= 0) { finishMcq(); return; }
     left--;
   };
   tick();
   timer = setInterval(tick, 1000);
 }
 
-function finish() {
+function finishMcq() {
   if (done) return;
   done = true;
   clearInterval(timer);
@@ -155,9 +160,10 @@ function finish() {
   });
   document.querySelectorAll('input[type="radio"]').forEach(el => el.disabled = true);
   $("send").hidden = true;
+  $("time").textContent = "MCQ সময় শেষ / জমা হয়েছে";
   const r = $("resultBox");
   r.hidden = false;
-  r.innerHTML = `<h2>${studentName}-এর MCQ নম্বর: ${bn(score)} / ${bn(M.length)}</h2><p>নেগেটিভ মার্কিং নেই • নিচে প্রতিটি প্রশ্নের সঠিক উত্তর ও ব্যাখ্যা দেওয়া হলো।</p>`;
+  r.innerHTML = `<h2>${studentName}-এর MCQ নম্বর: ${bn(score)} / ${bn(M.length)}</h2><p>নেগেটিভ মার্কিং নেই • নিচে CQ প্রশ্ন ও MCQ-এর সঠিক উত্তর ও ব্যাখ্যা দেওয়া হলো।</p>`;
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -165,11 +171,11 @@ $("go").onclick = () => {
   studentName = $("name").value.trim() || "শিক্ষার্থী";
   $("start").hidden = true;
   $("exam").hidden = false;
-  startTimer();
+  startMcqTimer();
 };
 
 $("send").onclick = () => {
-  if (confirm("উত্তর জমা দিতে চাও?")) finish();
+  if (confirm("MCQ উত্তর জমা দিতে চাও?")) finishMcq();
 };
 </script>
 </body>
